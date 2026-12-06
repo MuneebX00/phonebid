@@ -40,10 +40,10 @@ To reset the demo data, delete `data/db.json` and restart. It is recreated with 
 ## Demo script
 
 1. Admin → `/admin` → approve **New Mobile Point**.
-2. Ali → Post a request: iPhone 16 Pro Max, 256GB, New, PTA, budget Rs. 400,000, Lahore.
+2. Ali → Post a request → **Use my current location** (or *By city* → Lahore), radius 10 km: iPhone 16 Pro Max, 256GB, New, PTA, budget Rs. 400,000.
 3. City Phone Hub → offers Rs. 380,000, no warranty.
 4. Hafeez Mobiles → offers Rs. 385,000, 12 months official warranty.
-5. Ali → Hafeez is **Recommended (99)** vs City Phone Hub (71), with the AI reason → **Accept**.
+5. Ali → Hafeez is **Recommended (~98)** vs City Phone Hub (~71), with distance badges, a map view and the AI reason → **Accept**.
 6. Hafeez → bell shows **Offer accepted!** → My Offers → sees Ali's name and phone → **Confirm availability**.
 
 ## Deploy on Render
@@ -58,8 +58,20 @@ then goes back to the committed seed. For data that survives restarts, attach a 
 
 ## Smart Score (`src/lib/score.ts`)
 
-Price 40 (40 × cheapest / price) · Warranty 25 (official 15 + min(10, months); shop min(15, 5 + months/2); none 0)
-· Rating 20 (rating / 5 × 20) · PTA match 10 · Condition match 5.
+Price 35 (35 × cheapest / price) · Warranty 25 (official 15 + min(10, months); shop min(15, 5 + months/2); none 0)
+· Rating 20 (rating / 5 × 20) · PTA match 10 · Condition match 5 · Distance 5 (full marks within 1 km, falling to 0 at the search radius).
+
+## Nearby shops (location)
+
+- **Customer:** on *Post a request*, tap **Use my current location**. The browser asks permission and reads the location once; there is no tracking.
+  Pick a radius (5/10/15/25 km) and preview nearby verified shops as a list or on a map. If permission is denied, switch to **By city**.
+- **Matching** (`src/lib/geo.ts`, Haversine): a GPS request reaches approved shops within both the customer radius and the shop service radius.
+  A city request reaches approved shops in that city. Only reached shops are notified, and they see the area and a rounded distance, never the customer coordinates.
+  If a request has no offers, the customer can expand the radius.
+- **Shops:** set the location from the dashboard (**Shop location**: click the map, use GPS, or type coordinates) plus a service radius.
+  Shops without a location only see city-search requests.
+- **Demo data:** the three seeded Lahore shops have approximate test coordinates (Hall Road, Mall Road, Liberty Market), flagged `location_is_demo` and labelled "demo location" in the UI.
+- **Map:** Leaflet + OpenStreetMap tiles (free, no key). Browser geolocation needs HTTPS (Render provides it) or `localhost`.
 
 ## AI model
 

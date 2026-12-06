@@ -5,9 +5,7 @@ export default function PendingBanner({ shop }: { shop: Shop }) {
   const text =
     shop.status === "pending"
       ? "Waiting for admin approval. You'll be able to see requests and send offers once your shop is verified."
-      : shop.status === "rejected"
-        ? "Your shop registration was rejected. Please contact PhoneBid support."
-        : "Your shop is suspended. Bidding is disabled until an admin reactivates it.";
+      : "Your shop registration was rejected. Please contact PhoneBid support.";
   return (
     <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-800">
       <Clock className="mt-0.5 h-5 w-5 shrink-0" />

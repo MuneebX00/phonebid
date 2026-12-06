@@ -7,7 +7,8 @@ import { ArrowLeft, CheckCircle2, MapPin, Send } from "lucide-react";
 import { useRequireRole } from "@/lib/session";
 import { useMyShop } from "@/lib/useMyShop";
 import { api } from "@/lib/api";
-import { conditionLabel, formatPrice, phoneName, ptaLabel, timeAgo, warrantyLabel } from "@/lib/labels";
+import { availabilityLabel, conditionLabel, formatPrice, phoneName, ptaLabel, timeAgo, warrantyLabel } from "@/lib/labels";
+import { formatKm } from "@/lib/geo";
 import type { Offer, PhoneRequest } from "@/lib/types";
 import StatusBadge from "@/components/StatusBadge";
 import PendingBanner from "@/components/PendingBanner";
@@ -21,7 +22,7 @@ function ShopRequestView() {
   const [myOffer, setMyOffer] = useState<Offer | null>(null);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({
-    price: "", condition: "new", pta_status: "pta", warranty_type: "official", warranty_months: "12", notes: "",
+    price: "", condition: "new", pta_status: "pta", warranty_type: "official", warranty_months: "12", notes: "", availability: "in_stock",
   });
   const [confirmed, setConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -79,6 +80,7 @@ function ShopRequestView() {
           pta_status: form.pta_status,
           warranty_type: form.warranty_type,
           warranty_months: months,
+          availability: form.availability,
           notes: form.notes.trim() || null,
         },
       });
@@ -100,7 +102,7 @@ function ShopRequestView() {
   if (!req) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <EmptyState title="Request not found" text="It may have been removed."
+        <EmptyState title="Request not available" text="It may be closed, removed, or outside your service area."
           action={<Link href="/shop" className="btn-secondary">Back to requests</Link>} />
       </div>
     );
@@ -120,7 +122,10 @@ function ShopRequestView() {
           <div>
             <h1 className="text-xl font-bold text-slate-900">{phoneName(req.phones)} · {req.storage}</h1>
             <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
-              <MapPin className="h-3.5 w-3.5" /> {req.city} · posted {timeAgo(req.created_at)}
+              <MapPin className="h-3.5 w-3.5" /> {req.area_label ?? req.city} · posted {timeAgo(req.created_at)}
+              {req.distance_km !== null && req.distance_km !== undefined && (
+                <span className="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">{formatKm(req.distance_km)} from your shop</span>
+              )}
             </p>
           </div>
           <StatusBadge status={req.status} />
@@ -145,7 +150,7 @@ function ShopRequestView() {
               <StatusBadge status={myOffer.status} />
             </div>
             <p className="mt-2 text-sm text-slate-500">
-              {conditionLabel(myOffer.condition)} · {ptaLabel(myOffer.pta_status)} · {warrantyLabel(myOffer.warranty_type, myOffer.warranty_months)}
+              {conditionLabel(myOffer.condition)} · {ptaLabel(myOffer.pta_status)} · {warrantyLabel(myOffer.warranty_type, myOffer.warranty_months)} · {availabilityLabel(myOffer.availability)}
             </p>
             {success && <div className="mt-4"><Alert type="success">{success}</Alert></div>}
             <Link href="/shop/offers" className="btn-secondary mt-4">View my offers</Link>
@@ -190,6 +195,14 @@ function ShopRequestView() {
                   <input id="wmonths" type="number" min={0} max={36} className="input" value={form.warranty_months} onChange={set("warranty_months")} />
                 </div>
               )}
+              <div>
+                <label className="label" htmlFor="avail">Availability</label>
+                <select id="avail" className="input" value={form.availability} onChange={set("availability")}>
+                  <option value="in_stock">In stock today</option>
+                  <option value="1_2_days">Available in 1-2 days</option>
+                  <option value="3_7_days">Available in 3-7 days</option>
+                </select>
+              </div>
             </div>
             <div>
               <label className="label" htmlFor="notes">Notes (optional)</label>

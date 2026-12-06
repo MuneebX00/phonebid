@@ -114,7 +114,7 @@ export default function AdminPage() {
                       <p className="text-slate-700">{s.profiles?.full_name || "—"}</p>
                       <p className="text-xs text-slate-500">{s.profiles?.phone || ""}</p>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{s.city}</td>
+                    <td className="px-4 py-3 text-slate-700">{s.city ?? "—"}</td>
                     <td className="px-4 py-3 text-slate-700">{Number(s.rating).toFixed(1)}</td>
                     <td className="px-4 py-3"><StatusBadge status={s.status} /></td>
                     <td className="px-4 py-3">

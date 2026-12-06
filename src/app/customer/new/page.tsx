@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Send } from "lucide-react";
 import { useRequireRole } from "@/lib/session";
 import { api } from "@/lib/api";
-import { CITIES, STORAGES } from "@/lib/labels";
+import { STORAGES } from "@/lib/labels";
+import { DEFAULT_RADIUS_KM } from "@/lib/geo";
+import LocationPanel, { type LocationValue } from "@/components/LocationPanel";
 import type { Phone } from "@/lib/types";
 import { Alert, Spinner } from "@/components/ui";
 
@@ -16,8 +18,9 @@ export default function NewRequestPage() {
   const [phones, setPhones] = useState<Phone[]>([]);
   const [form, setForm] = useState({
     phone_id: "", storage: "256GB", condition: "new", pta_status: "pta",
-    min_warranty_months: "0", max_budget: "", city: "Lahore", notes: "",
+    min_warranty_months: "0", max_budget: "", notes: "",
   });
+  const [loc, setLoc] = useState<LocationValue>({ mode: "gps", lat: null, lng: null, radius: DEFAULT_RADIUS_KM, city: "Lahore" });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -46,6 +49,9 @@ export default function NewRequestPage() {
     if (!form.phone_id) return setError("Please choose a phone model.");
     if (!budget || budget < 1000) return setError("Please enter a realistic budget (at least Rs. 1,000).");
     if (isNaN(warranty) || warranty < 0 || warranty > 36) return setError("Warranty must be between 0 and 36 months.");
+    if (loc.mode === "gps" && (loc.lat === null || loc.lng === null)) {
+      return setError('Tap "Use my current location", or switch to "By city".');
+    }
     if (!user) return;
 
     setSaving(true);
@@ -58,8 +64,12 @@ export default function NewRequestPage() {
           pta_status: form.pta_status,
           min_warranty_months: warranty,
           max_budget: budget,
-          city: form.city,
+          city: loc.city,
           notes: form.notes.trim() || null,
+          location_mode: loc.mode,
+          latitude: loc.mode === "gps" ? loc.lat : null,
+          longitude: loc.mode === "gps" ? loc.lng : null,
+          search_radius_km: loc.radius,
         },
       });
       router.push(`/customer/requests/${data.id}`);
@@ -78,9 +88,10 @@ export default function NewRequestPage() {
       </Link>
       <div className="card p-6 sm:p-8">
         <h1 className="text-2xl font-bold text-slate-900">Post a buying request</h1>
-        <p className="mt-1 text-sm text-slate-500">Verified shops will compete to give you the best deal.</p>
+        <p className="mt-1 text-sm text-slate-500">Verified shops near you will compete to give you the best deal.</p>
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
+          <LocationPanel value={loc} onChange={setLoc} />
           <div>
             <label className="label" htmlFor="phone">Phone model</label>
             <select id="phone" className="input" value={form.phone_id} onChange={set("phone_id")} required>
@@ -123,12 +134,6 @@ export default function NewRequestPage() {
             <div>
               <label className="label" htmlFor="budget">Max budget (Rs.)</label>
               <input id="budget" inputMode="numeric" required className="input" value={form.max_budget} onChange={set("max_budget")} placeholder="400000" />
-            </div>
-            <div>
-              <label className="label" htmlFor="city">City</label>
-              <select id="city" className="input" value={form.city} onChange={set("city")}>
-                {CITIES.map((c) => <option key={c}>{c}</option>)}
-              </select>
             </div>
           </div>
           <div>

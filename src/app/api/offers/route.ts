@@ -1,9 +1,10 @@
 import { HttpError, body, handle, requireRole } from "@/lib/auth";
 import { newId, notify, now, phoneLabel, rs, updateDb } from "@/lib/db";
+import { matchShop } from "@/lib/geo";
 
 interface NewOffer {
   request_id?: string; price?: number; condition?: string; pta_status?: string;
-  warranty_type?: string; warranty_months?: number; notes?: string;
+  warranty_type?: string; warranty_months?: number; notes?: string; availability?: string;
 }
 
 export const POST = handle(async (req: Request) => {
@@ -17,6 +18,8 @@ export const POST = handle(async (req: Request) => {
   if (!["pta", "non_pta"].includes(b.pta_status ?? "")) throw new HttpError(400, "Invalid PTA status.");
   if (!["official", "shop", "none"].includes(wtype)) throw new HttpError(400, "Invalid warranty type.");
   if (isNaN(months) || months < 0 || months > 36) throw new HttpError(400, "Warranty must be between 0 and 36 months.");
+  const availability = b.availability ?? "in_stock";
+  if (!["in_stock", "1_2_days", "3_7_days"].includes(availability)) throw new HttpError(400, "Invalid availability.");
 
   const id = updateDb((db) => {
     const shop = db.shops.find((s) => s.owner_id === user.id);
@@ -24,6 +27,7 @@ export const POST = handle(async (req: Request) => {
     const r = db.requests.find((x) => x.id === b.request_id);
     if (!r) throw new HttpError(404, "Request not found.");
     if (r.status !== "active" && r.status !== "offers_received") throw new HttpError(400, "This request is no longer accepting offers.");
+    if (!matchShop(shop, r).ok) throw new HttpError(403, "This request is outside your service area.");
     if (db.offers.some((o) => o.request_id === r.id && o.shop_id === shop.id)) {
       throw new HttpError(409, "You already sent an offer on this request.");
     }
@@ -31,6 +35,7 @@ export const POST = handle(async (req: Request) => {
       id: newId(), request_id: r.id, shop_id: shop.id, price, condition: b.condition as "new",
       pta_status: b.pta_status as "pta", warranty_type: wtype as "official", warranty_months: months,
       notes: (b.notes ?? "").trim() || null, status: "pending" as const, created_at: now(),
+      availability: availability as "in_stock",
     };
     db.offers.push(o);
     if (r.status === "active") r.status = "offers_received";

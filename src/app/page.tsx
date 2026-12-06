@@ -50,7 +50,7 @@ export default function Home() {
               <div className="rounded-xl border-2 border-indigo-500 bg-indigo-50/50 p-3">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-slate-900">Hafeez Mobiles</span>
-                  <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-semibold text-white">Recommended · 99</span>
+                  <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-semibold text-white">Recommended · 98</span>
                 </div>
                 <p className="text-sm text-slate-600">Rs. 385,000 · 12 months official warranty · ★ 4.8</p>
               </div>

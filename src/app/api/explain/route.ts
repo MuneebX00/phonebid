@@ -9,6 +9,7 @@ interface ExplainOffer {
   warranty_months: number;
   rating: number;
   score: number;
+  distance_km?: number | null;
 }
 
 const SYSTEM_PROMPT =
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
         (o, i) =>
           `#${i + 1}: ${o.shop_name ?? "Shop"} - Rs. ${o.price}, ${o.condition}, ${o.pta_status === "pta" ? "PTA approved" : "non-PTA"}, ` +
           `${o.warranty_type === "none" ? "no warranty" : `${o.warranty_months} months ${o.warranty_type} warranty`}, ` +
-          `shop rating ${o.rating}/5, smart score ${o.score}/100`
+          `shop rating ${o.rating}/5${o.distance_km != null ? `, ${o.distance_km} km away` : ""}, smart score ${o.score}/100`
       )
       .join("\n");
 

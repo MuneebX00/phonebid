@@ -62,3 +62,10 @@ export function phoneName(p?: { brand: string; model: string } | null) {
 
 export const roleHome = (role: string) =>
   role === "admin" ? "/admin" : role === "shop" ? "/shop" : "/customer";
+
+const AVAILABILITY: Record<string, string> = {
+  in_stock: "In stock today",
+  "1_2_days": "Available in 1-2 days",
+  "3_7_days": "Available in 3-7 days",
+};
+export const availabilityLabel = (v?: string) => AVAILABILITY[v ?? "in_stock"] ?? v ?? "";

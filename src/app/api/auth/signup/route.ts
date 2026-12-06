@@ -1,7 +1,8 @@
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { COOKIE, HttpError, body, cookieOptions, cookieValue, handle } from "@/lib/auth";
-import { newId, now, publicUser, updateDb } from "@/lib/db";
+import { EMPTY_SHOP_LOCATION, newId, now, publicUser, updateDb } from "@/lib/db";
+import { CITIES } from "@/lib/labels";
 
 interface SignupBody {
   role?: string; full_name?: string; phone?: string; email?: string; password?: string;
@@ -26,9 +27,14 @@ export const POST = handle(async (req: Request) => {
     } as const;
     db.users.push({ ...u });
     if (role === "shop") {
+      // Every new shop carries all location fields and starts WITHOUT coordinates.
+      // City/address keep what the shop typed at signup (validated), otherwise null.
       db.shops.push({
-        id: newId(), owner_id: u.id, shop_name: b.shop_name!.trim(), city: b.city || "Lahore",
-        address: (b.address ?? "").trim() || null, status: "pending", rating: 4.0, created_at: now(),
+        id: newId(), owner_id: u.id, shop_name: b.shop_name!.trim(),
+        city: (CITIES as readonly string[]).includes(b.city ?? "") ? b.city! : null,
+        address: (b.address ?? "").trim().slice(0, 200) || null,
+        status: "pending", rating: 4.0, created_at: now(),
+        ...EMPTY_SHOP_LOCATION,
       });
     }
     return u;
