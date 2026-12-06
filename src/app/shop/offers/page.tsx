@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Phone as PhoneIcon, Tag, User } from "lucide-react";
-import { useRequireRole } from "@/lib/auth";
+import { useRequireRole } from "@/lib/session";
 import { useMyShop } from "@/lib/useMyShop";
-import { getSupabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { conditionLabel, formatPrice, phoneName, ptaLabel, timeAgo, warrantyLabel } from "@/lib/labels";
 import type { Deal, Offer, PhoneRequest } from "@/lib/types";
 import StatusBadge from "@/components/StatusBadge";
@@ -26,16 +26,15 @@ export default function MyOffersPage() {
 
   const load = useCallback(async () => {
     if (!shop) return;
-    const sb = getSupabase();
-    const [o, d] = await Promise.all([
-      sb.from("offers").select("*, requests(*, phones(*))").eq("shop_id", shop.id).order("created_at", { ascending: false }),
-      sb.from("deals").select("*, profiles(full_name, phone)").eq("shop_id", shop.id),
-    ]);
-    if (o.error) setMsg({ type: "error", text: o.error.message });
-    setOffers((o.data as OfferRow[]) ?? []);
-    const map: Record<string, DealRow> = {};
-    ((d.data as DealRow[]) ?? []).forEach((x) => (map[x.offer_id] = x));
-    setDeals(map);
+    try {
+      const res = await api<{ offers: OfferRow[]; deals: DealRow[] }>("/api/shop/offers");
+      setOffers(res.offers);
+      const map: Record<string, DealRow> = {};
+      res.deals.forEach((x) => (map[x.offer_id] = x));
+      setDeals(map);
+    } catch (err) {
+      setMsg({ type: "error", text: (err as Error).message });
+    }
     setLoading(false);
   }, [shop]);
 
@@ -48,9 +47,12 @@ export default function MyOffersPage() {
   async function confirm(deal: DealRow) {
     setBusy(deal.id);
     setMsg(null);
-    const { error } = await getSupabase().from("deals").update({ status: "confirmed" }).eq("id", deal.id);
-    if (error) setMsg({ type: "error", text: error.message });
-    else setMsg({ type: "success", text: "Availability confirmed. The customer can now see the deal is confirmed." });
+    try {
+      await api(`/api/deals/${deal.id}/confirm`, { method: "POST" });
+      setMsg({ type: "success", text: "Availability confirmed. The customer has been notified." });
+    } catch (err) {
+      setMsg({ type: "error", text: (err as Error).message });
+    }
     await load();
     setBusy(null);
   }

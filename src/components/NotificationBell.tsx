@@ -2,34 +2,25 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
-import { getSupabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { timeAgo } from "@/lib/labels";
 import type { AppNotification } from "@/lib/types";
 
-export default function NotificationBell({ userId }: { userId: string }) {
+export default function NotificationBell() {
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
-    const supabase = getSupabase();
-    const [{ data }, { count }] = await Promise.all([
-      supabase
-        .from("notifications")
-        .select("*")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(10),
-      supabase
-        .from("notifications")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId)
-        .eq("is_read", false),
-    ]);
-    if (data) setItems(data as AppNotification[]);
-    setUnread(count ?? 0);
-  }, [userId]);
+    try {
+      const res = await api<{ items: AppNotification[]; unread: number }>("/api/notifications");
+      setItems(res.items);
+      setUnread(res.unread);
+    } catch {
+      /* keep last state; next poll retries */
+    }
+  }, []);
 
   useEffect(() => {
     const first = setTimeout(load, 0);
@@ -53,11 +44,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
     setOpen(next);
     if (next && unread > 0) {
       setUnread(0);
-      await getSupabase()
-        .from("notifications")
-        .update({ is_read: true })
-        .eq("user_id", userId)
-        .eq("is_read", false);
+      await api("/api/notifications/read", { method: "POST" }).catch(() => {});
       setTimeout(() => setItems((prev) => prev.map((n) => ({ ...n, is_read: true }))), 2500);
     }
   }

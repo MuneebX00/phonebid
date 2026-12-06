@@ -6,8 +6,8 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, Award, CheckCircle2, Clock, Inbox, MapPin, RefreshCw, Sparkles, Store,
 } from "lucide-react";
-import { useRequireRole } from "@/lib/auth";
-import { getSupabase } from "@/lib/supabase";
+import { useRequireRole } from "@/lib/session";
+import { api } from "@/lib/api";
 import { conditionLabel, formatPrice, phoneName, ptaLabel, timeAgo, warrantyLabel } from "@/lib/labels";
 import { fallbackExplanation, scoreOffers, SCORE_MAX, type ScoreBreakdown } from "@/lib/score";
 import type { Deal, Offer, PhoneRequest } from "@/lib/types";
@@ -56,15 +56,14 @@ function RequestView() {
   const [msg, setMsg] = useState<{ type: "error" | "success"; text: string } | null>(null);
 
   const load = useCallback(async () => {
-    const sb = getSupabase();
-    const [r, o, d] = await Promise.all([
-      sb.from("requests").select("*, phones(*)").eq("id", id).maybeSingle(),
-      sb.from("offers").select("*, shops(shop_name, city, rating)").eq("request_id", id),
-      sb.from("deals").select("*").eq("request_id", id).maybeSingle(),
-    ]);
-    setReq((r.data as PhoneRequest) ?? null);
-    setOffers((o.data as Offer[]) ?? []);
-    setDeal((d.data as Deal) ?? null);
+    try {
+      const res = await api<{ request: PhoneRequest; offers: Offer[]; deal: Deal | null }>(`/api/requests/${id}`);
+      setReq(res.request);
+      setOffers(res.offers ?? []);
+      setDeal(res.deal ?? null);
+    } catch {
+      setReq(null);
+    }
     setLoading(false);
   }, [id]);
 
@@ -117,11 +116,14 @@ function RequestView() {
     if (!confirmOffer) return;
     setAccepting(true);
     setMsg(null);
-    const { error } = await getSupabase().rpc("accept_offer", { p_offer_id: confirmOffer.id });
+    try {
+      await api(`/api/offers/${confirmOffer.id}/accept`, { method: "POST" });
+      setMsg({ type: "success", text: "Offer accepted! The shop has been notified and will confirm availability." });
+    } catch (err) {
+      setMsg({ type: "error", text: (err as Error).message });
+    }
     setAccepting(false);
     setConfirmOffer(null);
-    if (error) setMsg({ type: "error", text: error.message });
-    else setMsg({ type: "success", text: "Offer accepted! The shop has been notified and will confirm availability." });
     await load();
   }
 

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Send } from "lucide-react";
-import { useRequireRole } from "@/lib/auth";
-import { getSupabase } from "@/lib/supabase";
+import { useRequireRole } from "@/lib/session";
+import { api } from "@/lib/api";
 import { CITIES, STORAGES } from "@/lib/labels";
 import type { Phone } from "@/lib/types";
 import { Alert, Spinner } from "@/components/ui";
@@ -23,10 +23,9 @@ export default function NewRequestPage() {
 
   useEffect(() => {
     if (!ready) return;
-    getSupabase().from("phones").select("*").order("brand").order("model").then(({ data, error }) => {
-      if (error) setError(error.message);
-      setPhones((data as Phone[]) ?? []);
-    });
+    api<{ phones: Phone[] }>("/api/phones")
+      .then((res) => setPhones(res.phones))
+      .catch((err: Error) => setError(err.message));
   }, [ready]);
 
   const grouped = useMemo(() => {
@@ -50,27 +49,24 @@ export default function NewRequestPage() {
     if (!user) return;
 
     setSaving(true);
-    const { data, error } = await getSupabase()
-      .from("requests")
-      .insert({
-        customer_id: user.id,
-        phone_id: Number(form.phone_id),
-        storage: form.storage,
-        condition: form.condition,
-        pta_status: form.pta_status,
-        min_warranty_months: warranty,
-        max_budget: budget,
-        city: form.city,
-        notes: form.notes.trim() || null,
-      })
-      .select("id")
-      .single();
-    if (error || !data) {
-      setError(error?.message ?? "Could not post the request.");
+    try {
+      const data = await api<{ id: string }>("/api/requests", {
+        body: {
+          phone_id: Number(form.phone_id),
+          storage: form.storage,
+          condition: form.condition,
+          pta_status: form.pta_status,
+          min_warranty_months: warranty,
+          max_budget: budget,
+          city: form.city,
+          notes: form.notes.trim() || null,
+        },
+      });
+      router.push(`/customer/requests/${data.id}`);
+    } catch (err) {
+      setError((err as Error).message);
       setSaving(false);
-      return;
     }
-    router.push(`/customer/requests/${data.id}`);
   }
 
   if (!ready) return <Spinner />;

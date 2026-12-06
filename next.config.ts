@@ -1,13 +1,7 @@
 import type { NextConfig } from "next";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
-
 const nextConfig: NextConfig = {
-  // Same-origin proxy: /supabase/* -> <project>.supabase.co/* (HTTP only, no WebSockets).
-  async rewrites() {
-    if (!supabaseUrl) return [];
-    return [{ source: "/supabase/:path*", destination: `${supabaseUrl}/:path*` }];
-  },
+  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

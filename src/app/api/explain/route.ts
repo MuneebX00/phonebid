@@ -33,17 +33,29 @@ export async function POST(request: Request) {
       .join("\n");
 
     const groq = new Groq({ apiKey: key });
-    const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
-      temperature: 0.3,
-      max_tokens: 90,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: `Phone: ${String(body.phone ?? "phone").slice(0, 100)}\nOffers:\n${list}` },
-      ],
-    });
-    const text = completion.choices[0]?.message?.content?.trim().replace(/^"|"$/g, "") ?? "";
-    return Response.json({ text });
+    // llama-3.3-70b-versatile is the spec model; fall back when Groq has retired it for this key.
+    const models = [process.env.GROQ_MODEL, "llama-3.3-70b-versatile", "openai/gpt-oss-120b"].filter(
+      (m, i, a): m is string => !!m && a.indexOf(m) === i
+    );
+    for (const model of models) {
+      try {
+        const completion = await groq.chat.completions.create({
+          model,
+          temperature: 0.3,
+          max_tokens: 90,
+          ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" as const } : {}),
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: `Phone: ${String(body.phone ?? "phone").slice(0, 100)}\nOffers:\n${list}` },
+          ],
+        });
+        const text = completion.choices[0]?.message?.content?.trim().replace(/^"|"$/g, "") ?? "";
+        if (text) return Response.json({ text });
+      } catch {
+        /* try the next model */
+      }
+    }
+    return Response.json({ text: "" });
   } catch {
     return Response.json({ text: "" });
   }

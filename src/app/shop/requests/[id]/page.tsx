@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, MapPin, Send } from "lucide-react";
-import { useRequireRole } from "@/lib/auth";
+import { useRequireRole } from "@/lib/session";
 import { useMyShop } from "@/lib/useMyShop";
-import { getSupabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { conditionLabel, formatPrice, phoneName, ptaLabel, timeAgo, warrantyLabel } from "@/lib/labels";
 import type { Offer, PhoneRequest } from "@/lib/types";
 import StatusBadge from "@/components/StatusBadge";
@@ -30,14 +30,15 @@ function ShopRequestView() {
 
   const load = useCallback(async () => {
     if (!shop) return;
-    const sb = getSupabase();
-    const [r, o] = await Promise.all([
-      sb.from("requests").select("*, phones(*)").eq("id", id).maybeSingle(),
-      sb.from("offers").select("*").eq("request_id", id).eq("shop_id", shop.id).maybeSingle(),
-    ]);
-    const request = r.data as PhoneRequest | null;
+    let request: PhoneRequest | null = null;
+    try {
+      const res = await api<{ request: PhoneRequest; myOffer: Offer | null }>(`/api/requests/${id}`);
+      request = res.request;
+      setMyOffer(res.myOffer ?? null);
+    } catch {
+      request = null;
+    }
     setReq(request);
-    setMyOffer((o.data as Offer) ?? null);
     if (request) {
       setForm((f) => ({
         ...f,
@@ -69,21 +70,24 @@ function ShopRequestView() {
     if (!confirmed) return setError("Please confirm the offer is accurate.");
 
     setSaving(true);
-    const { error } = await getSupabase().from("offers").insert({
-      request_id: req.id,
-      shop_id: shop.id,
-      price,
-      condition: form.condition,
-      pta_status: form.pta_status,
-      warranty_type: form.warranty_type,
-      warranty_months: months,
-      notes: form.notes.trim() || null,
-    });
-    setSaving(false);
-    if (error) {
-      setError(error.code === "23505" ? "You already sent an offer on this request." : error.message);
+    try {
+      await api("/api/offers", {
+        body: {
+          request_id: req.id,
+          price,
+          condition: form.condition,
+          pta_status: form.pta_status,
+          warranty_type: form.warranty_type,
+          warranty_months: months,
+          notes: form.notes.trim() || null,
+        },
+      });
+    } catch (err) {
+      setSaving(false);
+      setError((err as Error).message); // 409 → "You already sent an offer on this request."
       return;
     }
+    setSaving(false);
     setSuccess("Offer sent! The customer has been notified.");
     load();
   }

@@ -1,24 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { getSupabase } from "./supabase";
-import type { Shop } from "./types";
+import { useAuth } from "./session";
 
+/** The logged-in shop owner's shop, loaded by /api/auth/me. */
 export function useMyShop(userId: string | undefined) {
-  const [shop, setShop] = useState<Shop | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    if (!userId) return;
-    const { data } = await getSupabase().from("shops").select("*").eq("owner_id", userId).maybeSingle();
-    setShop((data as Shop) ?? null);
-    setLoading(false);
-  }, [userId]);
-
-  useEffect(() => {
-    const t = setTimeout(load, 0);
-    return () => clearTimeout(t);
-  }, [load]);
-
-  return { shop, loading, reload: load };
+  const { shop, loading, refresh } = useAuth();
+  return { shop: userId ? shop : null, loading, reload: refresh };
 }

@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronRight, ClipboardList, Handshake, MapPin, Search, Tag, Wallet } from "lucide-react";
-import { useRequireRole } from "@/lib/auth";
+import { useRequireRole } from "@/lib/session";
 import { useMyShop } from "@/lib/useMyShop";
-import { getSupabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { CITIES, conditionLabel, formatPrice, phoneName, ptaLabel, timeAgo } from "@/lib/labels";
 import type { PhoneRequest } from "@/lib/types";
 import StatusBadge from "@/components/StatusBadge";
@@ -26,20 +26,18 @@ export default function ShopDashboard() {
 
   const load = useCallback(async () => {
     if (!shop) return;
-    const sb = getSupabase();
-    const [reqs, offers, deals] = await Promise.all([
-      sb.from("requests").select("*, phones(*)").in("status", ["active", "offers_received"]).order("created_at", { ascending: false }),
-      sb.from("offers").select("request_id").eq("shop_id", shop.id),
-      sb.from("deals").select("agreed_price").eq("shop_id", shop.id),
-    ]);
-    setRequests((reqs.data as PhoneRequest[]) ?? []);
-    setOfferedOn(new Set((offers.data ?? []).map((o: { request_id: string }) => o.request_id)));
-    const dealRows = (deals.data ?? []) as { agreed_price: number }[];
-    setStats({
-      offers: offers.data?.length ?? 0,
-      deals: dealRows.length,
-      value: dealRows.reduce((s, d) => s + d.agreed_price, 0),
-    });
+    try {
+      const res = await api<{
+        requests: PhoneRequest[];
+        offeredOn: string[];
+        stats: { offers: number; deals: number; value: number };
+      }>("/api/shop/requests");
+      setRequests(res.requests);
+      setOfferedOn(new Set(res.offeredOn));
+      setStats(res.stats);
+    } catch {
+      setRequests([]);
+    }
     setLoading(false);
   }, [shop]);
 

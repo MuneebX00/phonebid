@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogIn } from "lucide-react";
-import { getSupabase, supabaseConfigured } from "@/lib/supabase";
-import { useAuth } from "@/lib/auth";
+import { api } from "@/lib/api";
+import { useAuth } from "@/lib/session";
 import { roleHome } from "@/lib/labels";
 import { Alert } from "@/components/ui";
 
@@ -25,15 +25,16 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const { error } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
-    if (error) {
-      setError(error.message === "Invalid login credentials" ? "Wrong email or password." : error.message);
+    try {
+      await api("/api/auth/login", { body: { email: email.trim(), password } });
+    } catch (err) {
+      setError((err as Error).message);
       setLoading(false);
       return;
     }
     const p = await refresh();
     if (!p) {
-      setError("Your account has no profile yet. Make sure schema.sql was run before signing up.");
+      setError("Could not load your account. Please try again.");
       setLoading(false);
       return;
     }
@@ -45,11 +46,6 @@ export default function LoginPage() {
       <div className="card p-6 sm:p-8">
         <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
         <p className="mt-1 text-sm text-slate-500">Log in to see your requests and offers.</p>
-        {!supabaseConfigured && (
-          <div className="mt-4">
-            <Alert type="error">Supabase is not configured. Add the env vars from .env.example.</Alert>
-          </div>
-        )}
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <div>
             <label className="label" htmlFor="email">Email</label>

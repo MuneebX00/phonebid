@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Ban, Check, ClipboardList, Handshake, Store, Tag, Users, X, Clock } from "lucide-react";
-import { useRequireRole } from "@/lib/auth";
-import { getSupabase } from "@/lib/supabase";
+import { Check, ClipboardList, Handshake, Store, Tag, Users, X, Clock } from "lucide-react";
+import { useRequireRole } from "@/lib/session";
+import { api } from "@/lib/api";
 import { formatPrice, phoneName, timeAgo } from "@/lib/labels";
 import type { PhoneRequest, Shop, ShopStatus } from "@/lib/types";
 import StatusBadge from "@/components/StatusBadge";
@@ -12,7 +12,7 @@ import { Alert, EmptyState, PageHeader, Spinner, StatCard } from "@/components/u
 type ShopRow = Shop & { profiles: { full_name: string; phone: string | null } | null };
 type ReqRow = PhoneRequest & { profiles: { full_name: string } | null };
 
-const FILTERS = ["all", "pending", "approved", "rejected", "suspended"] as const;
+const FILTERS = ["all", "pending", "approved", "rejected"] as const;
 
 export default function AdminPage() {
   const { ready } = useRequireRole("admin");
@@ -25,29 +25,14 @@ export default function AdminPage() {
   const [msg, setMsg] = useState<{ type: "error" | "success"; text: string } | null>(null);
 
   const load = useCallback(async () => {
-    const sb = getSupabase();
-    const c = (t: string) => sb.from(t).select("id", { count: "exact", head: true });
-    const [users, pending, approved, reqs, offers, deals, shopRows, reqRows] = await Promise.all([
-      c("profiles"),
-      c("shops").eq("status", "pending"),
-      c("shops").eq("status", "approved"),
-      c("requests"),
-      c("offers"),
-      c("deals"),
-      sb.from("shops").select("*, profiles(full_name, phone)").order("created_at", { ascending: false }),
-      sb.from("requests").select("*, phones(*), profiles(full_name)").order("created_at", { ascending: false }).limit(10),
-    ]);
-    setCounts({
-      users: users.count ?? 0,
-      pending: pending.count ?? 0,
-      approved: approved.count ?? 0,
-      requests: reqs.count ?? 0,
-      offers: offers.count ?? 0,
-      deals: deals.count ?? 0,
-    });
-    setShops((shopRows.data as ShopRow[]) ?? []);
-    setRequests((reqRows.data as ReqRow[]) ?? []);
-    if (shopRows.error) setMsg({ type: "error", text: shopRows.error.message });
+    try {
+      const res = await api<{ counts: Record<string, number>; shops: ShopRow[]; requests: ReqRow[] }>("/api/admin");
+      setCounts(res.counts);
+      setShops(res.shops);
+      setRequests(res.requests);
+    } catch (err) {
+      setMsg({ type: "error", text: (err as Error).message });
+    }
     setLoading(false);
   }, []);
 
@@ -60,9 +45,12 @@ export default function AdminPage() {
   async function setStatus(shop: ShopRow, status: ShopStatus) {
     setBusy(shop.id);
     setMsg(null);
-    const { error } = await getSupabase().from("shops").update({ status }).eq("id", shop.id);
-    if (error) setMsg({ type: "error", text: error.message });
-    else setMsg({ type: "success", text: `"${shop.shop_name}" is now ${status}.` });
+    try {
+      await api(`/api/admin/shops/${shop.id}`, { method: "PATCH", body: { status } });
+      setMsg({ type: "success", text: `"${shop.shop_name}" is now ${status}.` });
+    } catch (err) {
+      setMsg({ type: "error", text: (err as Error).message });
+    }
     await load();
     setBusy(null);
   }
@@ -137,16 +125,10 @@ export default function AdminPage() {
                             <Check className="h-3.5 w-3.5" /> Approve
                           </button>
                         )}
-                        {s.status === "pending" && (
+                        {s.status !== "rejected" && (
                           <button disabled={busy === s.id} onClick={() => setStatus(s, "rejected")}
                             className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100 disabled:opacity-50">
                             <X className="h-3.5 w-3.5" /> Reject
-                          </button>
-                        )}
-                        {s.status === "approved" && (
-                          <button disabled={busy === s.id} onClick={() => setStatus(s, "suspended")}
-                            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200 disabled:opacity-50">
-                            <Ban className="h-3.5 w-3.5" /> Suspend
                           </button>
                         )}
                       </div>

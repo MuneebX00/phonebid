@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { LogOut, Menu, Smartphone, X } from "lucide-react";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/session";
 import NotificationBell from "./NotificationBell";
 
 const LINKS: Record<string, { href: string; label: string }[]> = {
@@ -71,7 +71,7 @@ export default function Navbar() {
         <div className="flex items-center gap-1.5">
           {!authReady ? null : user ? (
             <>
-              <NotificationBell userId={user.id} />
+              <NotificationBell key={user.id} />
               <span className="hidden max-w-[140px] truncate text-sm text-slate-600 lg:inline">
                 {profile?.full_name || user.email}
               </span>

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Store, User, UserPlus } from "lucide-react";
-import { getSupabase } from "@/lib/supabase";
-import { useAuth } from "@/lib/auth";
+import { api } from "@/lib/api";
+import { useAuth } from "@/lib/session";
 import { CITIES, roleHome } from "@/lib/labels";
 import { Alert } from "@/components/ui";
 
@@ -48,18 +48,10 @@ export default function SignupPage() {
       data.city = form.city;
       data.address = form.address.trim();
     }
-    const { data: res, error } = await getSupabase().auth.signUp({
-      email: form.email.trim(),
-      password: form.password,
-      options: { data },
-    });
-    if (error) {
-      setError(error.message);
-      setLoading(false);
-      return;
-    }
-    if (!res.session) {
-      setInfo("Account created! Check your email to confirm, then log in. (Tip: disable email confirmation in Supabase for the demo.)");
+    try {
+      await api("/api/auth/signup", { body: { ...data, email: form.email.trim(), password: form.password } });
+    } catch (err) {
+      setError((err as Error).message);
       setLoading(false);
       return;
     }

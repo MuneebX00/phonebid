@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, ClipboardList, Handshake, MapPin, Plus, Tag } from "lucide-react";
-import { useRequireRole } from "@/lib/auth";
-import { getSupabase } from "@/lib/supabase";
+import { useRequireRole } from "@/lib/session";
+import { api } from "@/lib/api";
 import { conditionLabel, formatPrice, phoneName, ptaLabel, timeAgo } from "@/lib/labels";
 import type { PhoneRequest } from "@/lib/types";
 import StatusBadge from "@/components/StatusBadge";
 import { Alert, EmptyState, PageHeader, Spinner, StatCard } from "@/components/ui";
 
-type Row = PhoneRequest & { offers: { count: number }[] };
+type Row = PhoneRequest & { offer_count: number };
 
 export default function CustomerDashboard() {
   const { ready, user, profile } = useRequireRole("customer");
@@ -21,14 +21,13 @@ export default function CustomerDashboard() {
 
   const load = useCallback(async () => {
     if (!user) return;
-    const sb = getSupabase();
-    const [reqs, dealRes] = await Promise.all([
-      sb.from("requests").select("*, phones(*), offers(count)").eq("customer_id", user.id).order("created_at", { ascending: false }),
-      sb.from("deals").select("id", { count: "exact", head: true }).eq("customer_id", user.id),
-    ]);
-    if (reqs.error) setError(reqs.error.message);
-    setRows((reqs.data as Row[]) ?? []);
-    setDeals(dealRes.count ?? 0);
+    try {
+      const res = await api<{ requests: Row[]; deals: number }>("/api/customer/requests");
+      setRows(res.requests);
+      setDeals(res.deals);
+    } catch (err) {
+      setError((err as Error).message);
+    }
     setLoading(false);
   }, [user]);
 
@@ -41,7 +40,7 @@ export default function CustomerDashboard() {
   if (!ready || loading) return <Spinner />;
 
   const active = rows.filter((r) => r.status === "active" || r.status === "offers_received").length;
-  const offerTotal = rows.reduce((s, r) => s + (r.offers?.[0]?.count ?? 0), 0);
+  const offerTotal = rows.reduce((s, r) => s + (r.offer_count), 0);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -66,7 +65,7 @@ export default function CustomerDashboard() {
       ) : (
         <div className="space-y-3">
           {rows.map((r) => {
-            const n = r.offers?.[0]?.count ?? 0;
+            const n = r.offer_count;
             return (
               <Link key={r.id} href={`/customer/requests/${r.id}`}
                 className="card flex items-center gap-4 p-4 transition hover:border-indigo-200 hover:shadow-md">

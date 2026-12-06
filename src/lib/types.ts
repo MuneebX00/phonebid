@@ -14,6 +14,7 @@ export interface Profile {
   id: string;
   full_name: string;
   phone: string | null;
+  email?: string;
   role: Role;
   created_at: string;
 }
