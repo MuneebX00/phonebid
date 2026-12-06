@@ -12,6 +12,9 @@ compete with offers; the customer compares them with a **Smart Score** plus a on
 - Auth: bcryptjs password hashes plus a signed httpOnly `uid` cookie (`src/lib/auth.ts`)
 - All data goes through API routes in `src/app/api/**`. Each route checks the user and role on the server.
 - Groq for the AI explanation (`/api/explain`). Without a key it falls back to a rule-based sentence.
+
+
+
 🌐 Live Website: https://phonebid.onrender.com/
 
 ## Run locally
