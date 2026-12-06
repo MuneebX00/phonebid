@@ -1,90 +1,81 @@
 {
   "users": [
     {
-      "id": "9ac64c26-9ae6-47a9-9c2c-6e31568b5064",
+      "id": "6759f01f-586c-4bc1-ae71-6e2f5af8f73f",
       "full_name": "PhoneBid Admin",
       "phone": "0300 0000000",
       "email": "admin@phonebid.pk",
-      "password_hash": "$2b$10$LAK8QhJMaHMWLiSZolYb2Ow9vtTTWqIsSe6xLG6lgxx/.p7.1X4gm",
+      "password_hash": "$2b$10$5KyHlmapLEdYyoHfv6ShReWHv9TqOV0hJ2IWYxK7zySr8JTwIKkmm",
       "role": "admin",
-      "created_at": "2026-12-06T07:05:32.713Z"
+      "created_at": "2026-12-06T07:30:04.206Z"
     },
     {
-      "id": "ac6543cb-209c-4810-9235-8f58807523fd",
+      "id": "480a27f6-0dae-47b0-9c51-929115605d95",
       "full_name": "Ali Khan",
       "phone": "0300 1234567",
       "email": "ali@demo.pk",
-      "password_hash": "$2b$10$LAK8QhJMaHMWLiSZolYb2Ow9vtTTWqIsSe6xLG6lgxx/.p7.1X4gm",
+      "password_hash": "$2b$10$5KyHlmapLEdYyoHfv6ShReWHv9TqOV0hJ2IWYxK7zySr8JTwIKkmm",
       "role": "customer",
-      "created_at": "2026-12-06T07:05:32.713Z"
+      "created_at": "2026-12-06T07:30:04.206Z"
     },
     {
-      "id": "5f4d7891-139e-4b04-a1f2-3ab70bb60ed5",
+      "id": "fc66ec3f-408e-4db4-b8cc-0de4e5529e66",
       "full_name": "Hafeez Ahmed",
       "phone": "0321 1111111",
       "email": "hafeez@demo.pk",
-      "password_hash": "$2b$10$LAK8QhJMaHMWLiSZolYb2Ow9vtTTWqIsSe6xLG6lgxx/.p7.1X4gm",
+      "password_hash": "$2b$10$5KyHlmapLEdYyoHfv6ShReWHv9TqOV0hJ2IWYxK7zySr8JTwIKkmm",
       "role": "shop",
-      "created_at": "2026-12-06T07:05:32.713Z"
+      "created_at": "2026-12-06T07:30:04.206Z"
     },
     {
-      "id": "0d136c41-dcb6-4b24-948f-92c648d033c2",
+      "id": "112dfc05-9777-4362-b7d8-ed147e0195d9",
       "full_name": "Usman Tariq",
       "phone": "0322 2222222",
       "email": "cityphone@demo.pk",
-      "password_hash": "$2b$10$LAK8QhJMaHMWLiSZolYb2Ow9vtTTWqIsSe6xLG6lgxx/.p7.1X4gm",
+      "password_hash": "$2b$10$5KyHlmapLEdYyoHfv6ShReWHv9TqOV0hJ2IWYxK7zySr8JTwIKkmm",
       "role": "shop",
-      "created_at": "2026-12-06T07:05:32.713Z"
+      "created_at": "2026-12-06T07:30:04.206Z"
     },
     {
-      "id": "b9a5013a-888d-43c5-9ceb-95d296e6b605",
+      "id": "e4fc6e5d-b1a1-4f45-93cc-1a4561d3a407",
       "full_name": "Bilal Shah",
       "phone": "0333 3333333",
       "email": "newshop@demo.pk",
-      "password_hash": "$2b$10$LAK8QhJMaHMWLiSZolYb2Ow9vtTTWqIsSe6xLG6lgxx/.p7.1X4gm",
+      "password_hash": "$2b$10$5KyHlmapLEdYyoHfv6ShReWHv9TqOV0hJ2IWYxK7zySr8JTwIKkmm",
       "role": "shop",
-      "created_at": "2026-12-06T07:05:32.713Z"
-    },
-    {
-      "id": "23756e95-654e-45da-97d9-b795562670ac",
-      "full_name": "khan",
-      "phone": "01234567891",
-      "email": "mun@demo.pk",
-      "password_hash": "$2b$10$avZINIOsM/VikDCKoDB18.tEwn8WpejJ8oKKAM2WQWhLJh0wR6HFK",
-      "role": "customer",
-      "created_at": "2026-12-06T07:15:09.501Z"
+      "created_at": "2026-12-06T07:30:04.206Z"
     }
   ],
   "shops": [
     {
-      "id": "8bbdf2f5-0fff-4e2d-b5e8-a3af20b6aa27",
-      "owner_id": "5f4d7891-139e-4b04-a1f2-3ab70bb60ed5",
+      "id": "acac8c45-45b1-4e3c-bbdf-096bfdb1f8f1",
+      "owner_id": "fc66ec3f-408e-4db4-b8cc-0de4e5529e66",
       "shop_name": "Hafeez Mobiles",
       "city": "Lahore",
       "address": "Hall Road, Shop 12",
-      "status": "rejected",
+      "status": "approved",
       "rating": 4.8,
-      "created_at": "2026-12-06T07:05:32.713Z"
+      "created_at": "2026-12-06T07:30:04.206Z"
     },
     {
-      "id": "09381ddc-bd37-4639-afa8-a8eb8fa51dbc",
-      "owner_id": "0d136c41-dcb6-4b24-948f-92c648d033c2",
+      "id": "cd896d35-7538-48da-aa0c-1605031ed058",
+      "owner_id": "112dfc05-9777-4362-b7d8-ed147e0195d9",
       "shop_name": "City Phone Hub",
       "city": "Lahore",
       "address": "Mall Road",
-      "status": "rejected",
+      "status": "approved",
       "rating": 3.9,
-      "created_at": "2026-12-06T07:05:32.713Z"
+      "created_at": "2026-12-06T07:30:04.206Z"
     },
     {
-      "id": "a9fad6d1-a375-4159-b45f-59dcff158e92",
-      "owner_id": "b9a5013a-888d-43c5-9ceb-95d296e6b605",
+      "id": "2e3b273d-3413-4382-b2ec-bb6fbc0e8228",
+      "owner_id": "e4fc6e5d-b1a1-4f45-93cc-1a4561d3a407",
       "shop_name": "New Mobile Point",
       "city": "Lahore",
       "address": "Liberty Market",
       "status": "approved",
       "rating": 4.2,
-      "created_at": "2026-12-06T07:05:32.713Z"
+      "created_at": "2026-12-06T07:30:04.206Z"
     }
   ],
   "phones": [
@@ -159,33 +150,56 @@
       "model": "OnePlus 13"
     }
   ],
-  "requests": [],
+  "requests": [
+    {
+      "id": "b41b380a-405d-4a5d-aad3-ee184c623a6c",
+      "customer_id": "480a27f6-0dae-47b0-9c51-929115605d95",
+      "phone_id": 10,
+      "storage": "256GB",
+      "condition": "used",
+      "pta_status": "non_pta",
+      "min_warranty_months": 0,
+      "max_budget": 20000,
+      "city": "Lahore",
+      "notes": null,
+      "status": "active",
+      "created_at": "2026-12-06T07:31:30.738Z"
+    }
+  ],
   "offers": [],
   "deals": [],
   "notifications": [
     {
-      "id": "45824777-eb09-4ebd-af0a-b91f00a3834a",
-      "user_id": "b9a5013a-888d-43c5-9ceb-95d296e6b605",
+      "id": "fd32aa19-29ea-4feb-bb27-6d951b16966c",
+      "user_id": "e4fc6e5d-b1a1-4f45-93cc-1a4561d3a407",
       "title": "Shop approved",
       "message": "Your shop \"New Mobile Point\" is now approved.",
       "is_read": false,
-      "created_at": "2026-12-06T07:13:07.711Z"
+      "created_at": "2026-12-06T07:30:10.454Z"
     },
     {
-      "id": "4c889e96-b5d2-4446-9368-38e54131c717",
-      "user_id": "5f4d7891-139e-4b04-a1f2-3ab70bb60ed5",
-      "title": "Shop rejected",
-      "message": "Your shop \"Hafeez Mobiles\" is now rejected.",
+      "id": "a13847d2-744b-48de-9166-d12e3887ea09",
+      "user_id": "fc66ec3f-408e-4db4-b8cc-0de4e5529e66",
+      "title": "New buying request",
+      "message": "New buying request: Realme 14 Pro+ 256GB, budget Rs. 20,000, Lahore",
       "is_read": false,
-      "created_at": "2026-12-06T07:14:32.310Z"
+      "created_at": "2026-12-06T07:31:30.748Z"
     },
     {
-      "id": "3b3f0ef8-da95-45b2-a99c-9217900303a8",
-      "user_id": "0d136c41-dcb6-4b24-948f-92c648d033c2",
-      "title": "Shop rejected",
-      "message": "Your shop \"City Phone Hub\" is now rejected.",
+      "id": "97be2ae2-deac-4f71-a11b-28265d8bfc9e",
+      "user_id": "112dfc05-9777-4362-b7d8-ed147e0195d9",
+      "title": "New buying request",
+      "message": "New buying request: Realme 14 Pro+ 256GB, budget Rs. 20,000, Lahore",
       "is_read": false,
-      "created_at": "2026-12-06T07:14:33.073Z"
+      "created_at": "2026-12-06T07:31:30.748Z"
+    },
+    {
+      "id": "3d5a70c4-be21-482d-849c-cc5d5d8680de",
+      "user_id": "e4fc6e5d-b1a1-4f45-93cc-1a4561d3a407",
+      "title": "New buying request",
+      "message": "New buying request: Realme 14 Pro+ 256GB, budget Rs. 20,000, Lahore",
+      "is_read": false,
+      "created_at": "2026-12-06T07:31:30.748Z"
     }
   ]
 }
